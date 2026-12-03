@@ -251,6 +251,8 @@ else:
     start_txmj8  = bdays_before(idx, may15,  10)
     start_txmd8  = bdays_before(idx, jun12,  10)
     start_tml27  = bdays_before(idx, jun30,  10)
+    start_nov13  = bdays_before(idx, nov13,  10)
+    start_nov30  = bdays_before(idx, nov30,  10)
     
     # "10 filas arriba" de hoy + 1  (equivale a 10 filas antes de la última disponible <= hoy)
     end       = bdays_before(idx, today, 10)
@@ -271,6 +273,8 @@ else:
     tamar_window_txmj8   = data_tamar.loc[start_txmj8:end, "valor"]
     tamar_window_txmd8   = data_tamar.loc[start_txmd8:end, "valor"]
     tamar_window_tml27   = data_tamar.loc[start_tml27:end, "valor"]
+    tamar_window_m30a7   = data_tamar.loc[start_nov13:end, "valor"]
+    tamar_window_m10y7   = data_tamar.loc[start_nov30:end, "valor"]
     
     tamar_avg_pct_na       = tamar_window.mean()
     tamar_avg_pct_na_m10n5 = tamar_window_m10n5.mean() + 6
@@ -289,6 +293,8 @@ else:
     tamar_avg_pct_na_txmd9 = tamar_window_txmd8.mean() + 3
     tamar_avg_pct_na_txmj0 = tamar_window_txmd8.mean() + 3
     tamar_avg_pct_na_tml27 = tamar_window_tml27.mean() + 5.4
+    tamar_avg_pct_na_m30a7 = tamar_window_m30a7.mean() + 2.5
+    tamar_avg_pct_na_m10y7 = tamar_window_m10y7.mean() + 4.0
 
     # Último valor TAMAR disponible (en %)
     tamar_hoy = float(data_tamar["valor"].asof(today))
@@ -320,6 +326,8 @@ else:
     tamar_tem_txmd9 = hybrid_tamar_tem(tamar_avg_pct_na_txmd9, tamar_hoy + 3,   datetime(2026, 6,12), datetime(2029,12,14))
     tamar_tem_txmj0 = hybrid_tamar_tem(tamar_avg_pct_na_txmj0, tamar_hoy + 3,   datetime(2026, 6,12), datetime(2030,6,28))
     tamar_tem_tml27 = hybrid_tamar_tem(tamar_avg_pct_na_tml27, tamar_hoy + 5.4, datetime(2026, 6,30), datetime(2027,7,30))
+    tamar_tem_m30a7 = hybrid_tamar_tem(tamar_avg_pct_na_m30a7, tamar_hoy + 2.5, datetime(2026, 11,13), datetime(2027,4,30))
+    tamar_tem_m10y7 = hybrid_tamar_tem(tamar_avg_pct_na_m10y7, tamar_hoy + 4.0, datetime(2026, 11,30), datetime(2027,5,10))
     # compatibilidad con referencias existentes
     tamar_tem = tamar_tem_ttj26
 
@@ -3985,13 +3993,14 @@ LECAPS_ROWS = [
     # ("S30O6","30/10/2026","31/10/2025" , 2.55 , "Fija"),
     # ("S13N6","13/11/2026","30/06/2026" , 2.1  , "Fija"),
     
-    ("S30N6","30/11/2026","15/12/2025" , 2.3  , "Fija"),
+    # ("S30N6","30/11/2026","15/12/2025" , 2.3  , "Fija"),
     ("T15E7","15/1/2027" ,"31/1/2025"  , 2.05 , "Fija"),
     ("S29E7","29/01/2027","31/08/2026" , 2.25 , "Fija"),
     ("S26F7","26/02/2027","30/10/2026" , 2.1  , "Fija"),
     ("T31Y7","31/5/2027" ,"15/12/2025" , 2.4  , "Fija"),
     ("T30A7","30/4/2027" ,"31/10/2025" , 2.55 , "Fija"),
     ("T30J7","30/07/2027","16/01/2026" , 2.58 , "Fija"),
+    ("S16L7","16/07/2027","30/11/2026" , 2.50 , "Fija"),
 ]
 
 # --- helpers del sidebar (dejalos a nivel módulo, fuera de main) ---
@@ -4866,8 +4875,10 @@ def main():
         dlk_rows = [
             # ("D31G6", "12/06/2026", "31/08/2026", "Dolar Linked"),
             # ("D30S6", "16/03/2026", "30/09/2026", "Dolar Linked"),
-            ("D30N6", "15/09/2026", "30/11/2026", "Dolar Linked"),
+            # ("D30N6", "15/09/2026", "30/11/2026", "Dolar Linked"),
             ("D15E7", "28/07/2026", "15/01/2027", "Dolar Linked"),
+            ("D29E7", "19/11/2026", "29/01/2027","Dolar Linked"),
+            ("D12M7", "30/11/2026", "12/03/2027","Dolar Linked"),
             ("D31M7", "29/05/2026", "31/03/2027", "Dolar Linked"),
             ("TZV27", "27/02/2026", "30/06/2027", "Dolar Linked"),
             ("TZV28", "31/03/2026", "30/06/2028", "Dolar Linked"),
@@ -4960,6 +4971,8 @@ def main():
                 
                 # ("M31G6","31/8/2026" ,"10/11/2025", tamar_tem_m31g6, "TAMAR"),
                 ("TMF27","26/2/2027" ,"13/2/2026" , tamar_tem_tmf27, "TAMAR"),
+                ("M30A7","30/04/2027","13/11/2026", tamar_tem_m30a7, "TAMAR"),
+                ("M10Y7","10/05/2027","30/11/2026", tamar_tem_m10y7, "TAMAR"),
                 ("TMG27","31/8/2027" ,"31/3/2026" , tamar_tem_tmg27, "TAMAR"),
                 ("TTJ26","30/6/2026" ,"29/1/2025" , tamar_tem_ttj26, "TAMAR"),
                 ("TTS26","15/9/2026" ,"29/01/2025", tamar_tem_tts26, "TAMAR"),
