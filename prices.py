@@ -234,6 +234,8 @@ else:
     may15  = pd.Timestamp(year=2026, month=5,  day=15)
     jun12  = pd.Timestamp(year=2026, month=6,  day=12)
     jun30  = pd.Timestamp(year=2026, month=6,  day=30)
+    nov13  = pd.Timestamp(year=2026, month=11, day=13)
+    nov30  = pd.Timestamp(year=2026, month=11, day=30)
     
     # 10 días hábiles antes de la fecha de emisión
     start        = bdays_before(idx, jan29,  10)
