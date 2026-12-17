@@ -2257,11 +2257,45 @@ def metrics_bcp(bonds: list, settlement: datetime | None = None) -> pd.DataFrame
     return df.reset_index(drop=True)
 
 
+# --- Calificación crediticia: normalización y orden de escala ---
+_RATING_SCALE = [
+    "AAA", "AA+", "AA", "AA-", "A+", "A", "A-",
+    "BBB+", "BBB", "BBB-", "BB+", "BB", "BB-", "B+", "B", "B-",
+    "CCC+", "CCC", "CCC-", "CC", "C", "RD", "SD", "D",
+]
+SIN_CALIF = "Sin calificación"
+
+
+def _normalize_rating(x) -> str:
+    """Limpia la calificación: vacíos / '-' / '???' / None -> 'Sin calificación'."""
+    if x is None:
+        return SIN_CALIF
+    try:
+        if pd.isna(x):
+            return SIN_CALIF
+    except (TypeError, ValueError):
+        pass
+    s = str(x).strip().upper()
+    if s in ("", "-", "--", "?", "???", "NAN", "NONE", "N/A", "NA", "S/C"):
+        return SIN_CALIF
+    return s
+
+
+def _rating_sort_key(r: str):
+    """Ordena de mejor a peor calificación; lo desconocido al final."""
+    base = str(r).split("(")[0].strip().upper()   # tolera sufijos tipo 'AA(arg)'
+    if base in _RATING_SCALE:
+        return (0, _RATING_SCALE.index(base), str(r))
+    if r == SIN_CALIF:
+        return (2, 0, str(r))
+    return (1, 0, str(r))
+
+
 def metrics_ons(bonds: list, df_all: pd.DataFrame | None = None,
                 settlement: datetime | None = None) -> pd.DataFrame:
     """
     Tabla de metricas para ONs.
-    Columnas: Ticker, Emisor, Moneda de Pago, Precio (USD), TIR (%), MD,
+    Columnas: Ticker, Emisor, Moneda de Pago, Calificación, Precio (USD), TIR (%), MD,
               Fecha de Vencimiento, Volumen D, Var. Dia D (%).
     """
     df_norm = normalize_market_df(df_all) if df_all is not None and not df_all.empty else None
@@ -2289,6 +2323,7 @@ def metrics_ons(bonds: list, df_all: pd.DataFrame | None = None,
             "Ticker":              b.name,
             "Emisor":              getattr(b, "emisor", ""),
             "Moneda de Pago":      getattr(b, "curr", ""),
+            "Calificación":        _normalize_rating(getattr(b, "calificacion", None)),
             "Precio (USD)":        round(float(b.price), 2) if pd.notna(b.price) else np.nan,
             "TIR (%)":             round(float(tir), 2) if pd.notna(tir) else np.nan,
             "MD":                  round(float(md), 2) if pd.notna(md) else np.nan,
@@ -4173,10 +4208,12 @@ def main():
 
         # ── Filtros ──
         st.subheader("Filtros")
-        fc1, fc2 = st.columns(2)
+        fc1, fc2, fc3 = st.columns(3)
 
         emisores_ons = sorted(df_ons["Emisor"].dropna().unique().tolist())
         monedas_ons  = sorted(df_ons["Moneda de Pago"].dropna().unique().tolist())
+        califs_ons   = sorted(df_ons["Calificación"].dropna().unique().tolist(),
+                              key=_rating_sort_key)
 
         with fc1:
             chk_em = st.checkbox("Todos los emisores", value=True, key="ons_chk_em")
@@ -4190,9 +4227,17 @@ def main():
                                    default=monedas_ons if chk_mon else [], key="ons_f_mon")
             if chk_mon: f_mon = monedas_ons
 
+        with fc3:
+            chk_cal = st.checkbox("Todas las calificaciones", value=True, key="ons_chk_cal")
+            f_cal = st.multiselect("Calificación", califs_ons,
+                                   default=califs_ons if chk_cal else [], key="ons_f_cal",
+                                   help="Ordenadas de mejor a peor calificación.")
+            if chk_cal: f_cal = califs_ons
+
         mask_ons = (
             df_ons["Emisor"].isin(f_em)
             & df_ons["Moneda de Pago"].isin(f_mon)
+            & df_ons["Calificación"].isin(f_cal)
         )
         df_ons_filt = df_ons.loc[mask_ons].reset_index(drop=True)
 
@@ -4201,7 +4246,7 @@ def main():
 
         # Columnas visibles reducidas
         display_cols = [
-            "Ticker", "Emisor", "Moneda de Pago",
+            "Ticker", "Emisor", "Moneda de Pago", "Calificación",
             "Precio (USD)", "TIR (%)", "MD",
             "Fecha de Vencimiento", "Volumen", "Var. Dia D (%)",
         ]
