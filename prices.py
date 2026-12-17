@@ -2574,7 +2574,7 @@ def build_extra_ars_bonds_for_lecaps(df_all_norm):
         amortization_dates=["2030-05-30"], amortizations=[100],
         rate=29.5, price=px("TY30P"),
         step_up_dates=[], step_up=[],
-        outstanding=0.0, calificacion="-"
+        outstanding=0.0, calificacion="B-"  # Soberano: Fitch/S&P B-, Moody's B3 (2026)
     )
     to26 = bond_calculator_pro(
         name="TO26", emisor="Soberano", curr="ARS", law="US",
@@ -2583,7 +2583,7 @@ def build_extra_ars_bonds_for_lecaps(df_all_norm):
         amortization_dates=["2026-10-17"], amortizations=[100],
         rate=15.5, price=px("TO26"),
         step_up_dates=[], step_up=[],
-        outstanding=0.0, calificacion="-"
+        outstanding=0.0, calificacion="B-"  # Soberano: Fitch/S&P B-, Moody's B3 (2026)
     )
 
     # Solo vigentes (TO26 venció el 17/10/2026)
@@ -2881,7 +2881,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         payment_frequency=6,
         amortization_dates=["2025-01-09","2025-07-09","2026-01-09","2026-07-09","2027-01-09","2027-07-09","2028-01-09","2028-07-09","2029-01-09","2029-07-09"],
         amortizations=[10]*10, rate=1, price=px("GD29D"),
-        step_up_dates=[], step_up=[], outstanding=2635, calificacion="CCC-"
+        step_up_dates=[], step_up=[], outstanding=2635, calificacion="B-"  # Soberano: Fitch/S&P B-, Moody's B3 (2026)
     )
     gd_30 = bond_calculator_pro(
         name="GD30", emisor="Tesoro Nacional", curr="CCL", law="NY",
@@ -2890,7 +2890,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         amortization_dates=["2024-07-09","2025-01-09","2025-07-09","2026-01-09","2026-07-09","2027-01-09","2027-07-09","2028-01-09","2028-07-09","2029-01-09","2029-07-09","2030-01-09","2030-07-09"],
         amortizations=[4]+[8]*12, rate=0.125, price=px("GD30D"),
         step_up_dates=["2021-07-09","2023-07-09","2027-07-09"], step_up=[0.005,0.0075,0.0175],
-        outstanding=16000, calificacion="CCC-"
+        outstanding=16000, calificacion="B-"  # Soberano: Fitch/S&P B-, Moody's B3 (2026)
     )
     gd_35 = bond_calculator_pro(
         name="GD35", emisor="Tesoro Nacional", curr="CCL", law="NY",
@@ -2900,7 +2900,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         amortizations=[10]*10, rate=0.125, price=px("GD35D"),
         step_up_dates=["2021-07-09","2022-07-09","2023-07-09","2024-07-09","2027-07-09","2028-07-09"],
         step_up=[0.01125,0.015,0.03625,0.04125,0.0475,0.05],
-        outstanding=20501, calificacion="CCC-"
+        outstanding=20501, calificacion="B-"  # Soberano: Fitch/S&P B-, Moody's B3 (2026)
     )
     gd_38 = bond_calculator_pro(
         name="GD38", emisor="Tesoro Nacional", curr="CCL", law="NY",
@@ -2917,7 +2917,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         rate=0.125, price=px("GD38D"),
         step_up_dates=["2021-07-09","2022-07-09","2023-07-09","2024-07-09"],
         step_up=[0.0020,0.03875,0.0425,0.05],
-        outstanding=20501, calificacion="CCC-"
+        outstanding=20501, calificacion="B-"  # Soberano: Fitch/S&P B-, Moody's B3 (2026)
     )
     gd_41 = bond_calculator_pro(
         name="GD41", emisor="Tesoro Nacional", curr="CCL", law="NY",
@@ -2934,7 +2934,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         amortizations=[100/28.0]*28, rate=0.125, price=px("GD41D"),
         step_up_dates=["2021-07-09","2022-07-09","2029-07-09"],
         step_up=[0.0250,0.0350,0.04875],
-        outstanding=20501, calificacion="CCC-"
+        outstanding=20501, calificacion="B-"  # Soberano: Fitch/S&P B-, Moody's B3 (2026)
     )
     gd_46 = bond_calculator_pro(
         name="GD46", emisor="Tesoro Nacional", curr="CCL", law="NY",
@@ -2954,7 +2954,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         amortizations=[100/44.0]*44, rate=0.00125, price=px("GD46D"),
         step_up_dates=["2021-07-09","2022-07-09","2023-07-09","2024-07-09","2027-07-09","2028-07-09"],
         step_up=[0.01125,0.0150,0.03625,0.04125,0.04375,0.05],
-        outstanding=20501, calificacion="CCC-"
+        outstanding=20501, calificacion="B-"  # Soberano: Fitch/S&P B-, Moody's B3 (2026)
     )
     al_29 = bond_calculator_pro(
         name="AL29", emisor="Tesoro Nacional", curr="MEP", law="ARG",
@@ -2962,7 +2962,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         payment_frequency=6,
         amortization_dates=["2025-01-09","2025-07-09","2026-01-09","2026-07-09","2027-01-09","2027-07-09","2028-01-09","2028-07-09","2029-01-09","2029-07-09"],
         amortizations=[10]*10, rate=1, price=px("AL29D"),
-        step_up_dates=[], step_up=[], outstanding=2635, calificacion="CCC-"
+        step_up_dates=[], step_up=[], outstanding=2635, calificacion="B-"  # Soberano: Fitch/S&P B-, Moody's B3 (2026)
     )
     al_30 = bond_calculator_pro(
         name="AL30", emisor="Tesoro Nacional", curr="MEP", law="ARG",
@@ -2971,7 +2971,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         amortization_dates=["2024-07-09","2025-01-09","2025-07-09","2026-01-09","2026-07-09","2027-01-09","2027-07-09","2028-01-09","2028-07-09","2029-01-09","2029-07-09","2030-01-09","2030-07-09"],
         amortizations=[4]+[8]*12, rate=0.125, price=px("AL30D"),
         step_up_dates=["2021-07-09","2023-07-09","2027-07-09"], step_up=[0.005,0.0075,0.0175],
-        outstanding=16000, calificacion="CCC-"
+        outstanding=16000, calificacion="B-"  # Soberano: Fitch/S&P B-, Moody's B3 (2026)
     )
     al_35 = bond_calculator_pro(
         name="AL35", emisor="Tesoro Nacional", curr="MEP", law="ARG",
@@ -2981,7 +2981,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         amortizations=[10]*10, rate=0.125, price=px("AL35D"),
         step_up_dates=["2021-07-09","2022-07-09","2023-07-09","2024-07-09","2027-07-09","2028-07-09"],
         step_up=[0.01125,0.015,0.03625,0.04125,0.0475,0.05],
-        outstanding=20501, calificacion="CCC-"
+        outstanding=20501, calificacion="B-"  # Soberano: Fitch/S&P B-, Moody's B3 (2026)
     )
     ae_38 = bond_calculator_pro(
         name="AE38", emisor="Tesoro Nacional", curr="MEP", law="ARG",
@@ -2998,7 +2998,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         rate=0.125, price=px("AE38D"),
         step_up_dates=["2021-07-09","2022-07-09","2023-07-09","2024-07-09"],
         step_up=[0.0020,0.03875,0.0425,0.05],
-        outstanding=20501, calificacion="CCC-"
+        outstanding=20501, calificacion="B-"  # Soberano: Fitch/S&P B-, Moody's B3 (2026)
     )
     al_41 = bond_calculator_pro(
         name="AL41", emisor="Tesoro Nacional", curr="MEP", law="ARG",
@@ -3015,7 +3015,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         amortizations=[100/28.0]*28, rate=0.125, price=px("AL41D"),
         step_up_dates=["2021-07-09","2022-07-09","2029-07-09"],
         step_up=[0.0250,0.0350,0.04875],
-        outstanding=20501, calificacion="CCC-"
+        outstanding=20501, calificacion="B-"  # Soberano: Fitch/S&P B-, Moody's B3 (2026)
     )
     bpb7d = bond_calculator_pro(
         name="BPB7D", emisor="BCRA", curr="MEP", law="ARG",
@@ -3023,7 +3023,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         payment_frequency=6,
         amortization_dates=["2026-04-30"], amortizations=[100],
         rate=5, price=px("BPB7D"),
-        step_up_dates=[], step_up=[], outstanding=966, calificacion="CCC-"
+        step_up_dates=[], step_up=[], outstanding=966, calificacion="B-"  # BOPREAL: alineado al soberano (supuesto, verificar)
     )
     bpc7d = bond_calculator_pro(
         name="BPC7D", emisor="BCRA", curr="MEP", law="ARG",
@@ -3031,7 +3031,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         payment_frequency=6,
         amortization_dates=["2027-04-30"], amortizations=[100],
         rate=5, price=px("BPC7D"),
-        step_up_dates=[], step_up=[], outstanding=966, calificacion="CCC-"
+        step_up_dates=[], step_up=[], outstanding=966, calificacion="B-"  # BOPREAL: alineado al soberano (supuesto, verificar)
     )
     bpd7d = bond_calculator_pro(
         name="BPD7D", emisor="BCRA", curr="MEP", law="ARG",
@@ -3039,7 +3039,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         payment_frequency=6,
         amortization_dates=["2027-04-30","2027-10-30"], amortizations=[50,50],
         rate=5, price=px("BPD7D"),
-        step_up_dates=[], step_up=[], outstanding=966, calificacion="CCC-"
+        step_up_dates=[], step_up=[], outstanding=966, calificacion="B-"  # BOPREAL: alineado al soberano (supuesto, verificar)
     )
     bpy6d = bond_calculator_pro(
     name="BPY6D", emisor="BCRA", curr="MEP", law="ARG",
@@ -3047,7 +3047,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
     payment_frequency=3,
     amortization_dates=["2025-11-28","2026-02-28","2026-05-31"], amortizations=[33,33,34],
     rate=3, price=px("BPY6D"),
-    step_up_dates=[], step_up=[], outstanding=966, calificacion="CCC-"
+    step_up_dates=[], step_up=[], outstanding=966, calificacion="B-"  # BOPREAL: alineado al soberano (supuesto, verificar)
     )
 
     # --- Cronograma de amortización del PUA36 -----------------------------------
@@ -3078,7 +3078,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         step_up_dates=[],                    # tasa plana → listas vacías
         step_up=[],
         outstanding=650,                     # nominal de emisión (USD M)
-        calificacion="???",                  # completar con rating vigente
+        calificacion="B-",  # Chubut 2036: B- a la emisión (2026)
     )
     
     # =========================
@@ -3113,7 +3113,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
             0.05,   # 5% desde 2023-09-01
             0.0525  # 5.25% desde 2024-09-01 hasta vencimiento
         ],
-        outstanding=10000, calificacion="CCC-"
+        outstanding=10000, calificacion="CCC+"  # PBA: S&P CCC+ tendencia positiva (2026); Moody's Caa2
     )
     
     # =========================
@@ -3151,7 +3151,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
             0.06375, # 6.375% desde 2023-09-01
             0.06625  # 6.625% desde 2024-09-01 hasta vencimiento
         ],
-        outstanding=15000, calificacion="CCC-"
+        outstanding=15000, calificacion="CCC+"  # PBA: S&P CCC+ tendencia positiva (2026); Moody's Caa2
     )
     
     # =========================
@@ -3180,7 +3180,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
             0.055,   # 5.5% desde 2023-09-01
             0.05875  # 5.875% desde 2024-09-01 hasta vencimiento
         ],
-        outstanding=12000, calificacion="CCC-"
+        outstanding=12000, calificacion="CCC+"  # PBA: S&P CCC+ tendencia positiva (2026); Moody's Caa2
     )
 
     pm29d = bond_calculator_pro(
@@ -3232,7 +3232,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         0.0575,
     ],
     outstanding=590,           
-    calificacion="CCC-",         
+    calificacion="B-",  # Mendoza: S&P B- / Moody's B2 (2026)
     )
 
 
@@ -3263,7 +3263,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         step_up_dates=[],
         step_up=[],
         outstanding=800,           
-        calificacion="CCC-",         
+        calificacion="B-",  # Santa Fe: Fitch B- confirmada (dic-2026) / Moody's B2
     )
     
     bdc33 = bond_calculator_pro(
@@ -3358,7 +3358,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         payment_frequency=6,
         amortization_dates=["2028-04-30"], amortizations=[100],
         rate=3, price=px_mep("BPOA8"),
-        step_up_dates=[], step_up=[], outstanding=6921, calificacion="CCC-")
+        step_up_dates=[], step_up=[], outstanding=6921, calificacion="B-")  # BOPREAL: alineado al soberano (supuesto, verificar)
 
     bpb8d = bond_calculator_pro(
         name="BPB8", emisor="BCRA", curr="MEP", law="ARG",
@@ -3366,7 +3366,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         payment_frequency=6,
         amortization_dates=["2028-10-31"], amortizations=[100],
         rate=3, price=px_mep("BPOB8"),
-        step_up_dates=[], step_up=[], outstanding=6921, calificacion="CCC-")
+        step_up_dates=[], step_up=[], outstanding=6921, calificacion="B-")  # BOPREAL: alineado al soberano (supuesto, verificar)
 
     # ── Salta ─────────────────────────────────────────────────────
     s24dd = bond_calculator_pro(
@@ -3380,7 +3380,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         rate=0.04, price=px_mep("SA24D"),
         step_up_dates=["2021-02-24","2021-06-01","2022-06-01"],
         step_up=[0.04,0.05,0.085],
-        outstanding=357, calificacion="CCC-")
+        outstanding=357, calificacion="B-")  # Salta: S&P B- (2026); otras fuentes la muestran en CCC
 
     # ── Neuquén ───────────────────────────────────────────────────
     ndt5d = bond_calculator_pro(
@@ -3394,7 +3394,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         rate=0.025, price=px_ccl("NDT25"),
         step_up_dates=["2020-11-27","2021-10-27","2022-10-27","2023-10-27","2024-10-27"],
         step_up=[0.025,0.04625,0.06625,0.0675,0.06875],
-        outstanding=377, calificacion="CCC-")
+        outstanding=377, calificacion="B-")  # Neuquén: Fitch B- (2026)
 
     ndg34 = bond_calculator_pro(
         name="NDG34",
@@ -3411,7 +3411,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         step_up_dates=[],
         step_up=[],
         outstanding=500,
-        calificacion=None,
+        calificacion="B-",  # Neuquén: Fitch/S&P B- a la emisión (2026)
     )
 
     # ── Entre Ríos ────────────────────────────────────────────────
@@ -3426,7 +3426,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         rate=0.05, price=px_mep("ERF25"),
         step_up_dates=["2021-02-08","2022-08-08","2023-02-08","2023-08-08"],
         step_up=[0.05,0.0575,0.081,0.0825],
-        outstanding=517, calificacion="CCC-")
+        outstanding=517, calificacion="B-")  # Entre Ríos: S&P B- (21/05/2026) / Moody's B3
 
     em33d = bond_calculator_pro(
         name="EM33D", emisor="Entre Ríos", curr="CCL", law="NY",
@@ -3436,7 +3436,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         amortizations=[33.33,33.33,33.34],
         rate=0.0956, price=px("EM33D", prefer="px_ask"),
         step_up_dates=[], step_up=[],
-        outstanding=517, calificacion="CCC-")
+        outstanding=517, calificacion="B-")  # Entre Ríos: S&P B- (21/05/2026) / Moody's B3
 
     sjo5d = bond_calculator_pro(
         name="SJO5D",
@@ -3482,7 +3482,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
     
         # Completar cuando tengas el dato
         outstanding=600,          # VN en millones (o tu convención)
-        calificacion="CCC-",     # ej. "CCC", "B-", etc.
+        calificacion="B-",  # San Juan: Fitch B- (sep-2026)
     )
 
 
@@ -3493,7 +3493,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         payment_frequency=1,
         amortization_dates=["2027-10-29"], amortizations=[100],
         rate=6, price=px_mep("AO27", prefer="px_bid"),
-        step_up_dates=[], step_up=[], outstanding=0, calificacion="CCC-",
+        step_up_dates=[], step_up=[], outstanding=0, calificacion="B-",  # Soberano: Fitch/S&P B-, Moody's B3 (2026)
         coupon_dates_explicit=[
             "2026-03-31","2026-04-30","2026-05-29","2026-06-30","2026-07-31",
             "2026-08-31","2026-09-30","2026-10-30","2026-11-30","2026-12-30",
@@ -3507,7 +3507,7 @@ def manual_bonds_factory(df_all, mep_rate=None, ccl_rate=None):
         payment_frequency=1,
         amortization_dates=["2028-10-31"], amortizations=[100],
         rate=6, price=px_mep("AO28", prefer="px_bid"),
-        step_up_dates=[], step_up=[], outstanding=0, calificacion="CCC-",
+        step_up_dates=[], step_up=[], outstanding=0, calificacion="B-",  # Soberano: Fitch/S&P B-, Moody's B3 (2026)
         coupon_dates_explicit=[
             "2026-04-30","2026-05-29","2026-06-30","2026-07-31","2026-08-31",
             "2026-09-30","2026-10-30","2026-11-30","2026-12-30","2027-01-29",
