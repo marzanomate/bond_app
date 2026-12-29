@@ -1045,6 +1045,104 @@ class bond_exact_schedule(bond_calculator_pro):
         return out
 
 # --------------------------------------------------------
+# on_cronograma — ONs con cupones irregulares
+# --------------------------------------------------------
+class on_cronograma(bond_calculator_pro):
+    """
+    bond_calculator_pro + cronograma de cupones opcional (período de gracia,
+    primer cupón largo, último cupón corto).
+      coupon_dates : todas las fechas de cupón, incluido el vencimiento.
+                     Vacía -> grilla regular hacia atrás desde el vencimiento.
+      day_count    : "30/360" (default) o "ACT/365".
+    Cada cupón devenga desde el cupón anterior (el primero, desde la emisión).
+    """
+    def __init__(self, *args, coupon_dates=None, day_count="30/360", **kwargs):
+        super().__init__(*args, **kwargs)
+        self.day_count = str(day_count).strip().upper()
+        if self.day_count not in ("30/360", "ACT/365"):
+            raise ValueError(f"{self.name}: day_count desconocido -> {day_count}")
+        self._coupon_dates = sorted(self._as_dt(d) for d in (coupon_dates or []))
+        if self._coupon_dates and self._coupon_dates[-1] != self.end_date:
+            raise ValueError(f"{self.name}: el último cupón no coincide con el vencimiento")
+
+    def _grilla(self) -> List[datetime]:
+        if self._coupon_dates:
+            return self._coupon_dates
+        # Siempre se resta desde el vencimiento: 31/03 -> 30/09 -> 31/03. Restando
+        # de a un cupón, el 31 pasaba a 30 y se perdían amortizaciones.
+        out, k = [self.end_date], 1
+        while True:
+            d = self.end_date - relativedelta(months=self.payment_frequency * k)
+            if d <= self.start_date:
+                return sorted(out)
+            out.append(d)
+            k += 1
+
+    def _schedule_backwards(self, settlement=None):
+        key = ("sched", (settlement or 0))
+        if key not in self._cache:
+            stl = self._settlement(settlement)
+            self._cache[key] = [stl] + [d for d in self._grilla() if d > stl]
+        return self._cache[key]
+
+    def _inicio_devengamiento(self, pay):
+        previos = [d for d in self._grilla() if d < pay]
+        return previos[-1] if previos else self.start_date
+
+    def _fraccion(self, d1, d2) -> float:
+        if self.day_count == "ACT/365":
+            return (d2.date() - d1.date()).days / 365.0
+        return ((d2.year - d1.year) * 360 + (d2.month - d1.month) * 30
+                + min(d2.day, 30) - min(d1.day, 30)) / 360.0
+
+    def coupon_payments(self, settlement=None):
+        key = ("coupons", (settlement or 0))
+        if key not in self._cache:
+            fechas = self._schedule_backwards(settlement)
+            tasas = self.step_up_rate(settlement)
+            self._cache[key] = [0.0] + [
+                tasas[i] * self._fraccion(self._inicio_devengamiento(f), f)
+                * self.outstanding_on(f - timedelta(days=1))
+                for i, f in enumerate(fechas) if i > 0
+            ]
+        return self._cache[key]
+
+    def accrued_interest(self, settlement=None) -> float:
+        fechas = self._schedule_backwards(settlement)
+        if len(fechas) < 2:
+            return 0.0
+        stl, inicio = fechas[0], self._inicio_devengamiento(fechas[1])
+        if stl <= inicio:
+            return 0.0
+        return round(self.step_up_rate(settlement)[1] * self._fraccion(inicio, stl)
+                     * self.outstanding_on(stl), 6)
+
+    def capital_sin_fecha(self, settlement=None) -> float:
+        """Capital pendiente que no cae en ninguna fecha de cupón (debería ser 0)."""
+        return (self.outstanding_on(self._settlement(settlement))
+                - sum(self.amortization_payments(settlement)))
+
+
+def build_on_from_row(row, **kwargs):
+    """
+    Crea la ON leyendo las columnas opcionales del Excel `coupon_dates` y `day_count`.
+    Si la fila está mal cargada devuelve None y avisa por consola, sin frenar al resto.
+    """
+    name = kwargs.get("name", "?")
+    dc = row.get("day_count")
+    dc = "30/360" if dc is None or pd.isna(dc) or not str(dc).strip() else str(dc)
+    try:
+        b = on_cronograma(coupon_dates=parse_date_list(row.get("coupon_dates")),
+                          day_count=dc, **kwargs)
+        if b.start_date and b.end_date > b._settlement() and abs(b.capital_sin_fecha()) > 0.05:
+            print(f"⚠️ {name}: hay amortizaciones fuera de las fechas de cupón; revisar listado_ons.xlsx")
+        b._clear_cache()
+        return b
+    except Exception as e:
+        print(f"⚠️ {name}: no se pudo cargar ({e})")
+        return None
+
+# --------------------------------------------------------
 # LECAPs/BONCAPS
 # --------------------------------------------------------
 
@@ -2106,7 +2204,8 @@ def load_bcp_from_excel(df_all: pd.DataFrame, adj: float = 1.0, price_col_prefer
         outstanding = parse_float_cell(r["outstanding"])
         calif = str(r["calificación"]).strip()
 
-        b = bond_calculator_pro(
+        b = build_on_from_row(
+            r,
             name=name, emisor=emisor, curr=curr, law=law,
             start_date=start, end_date=end, payment_frequency=pay_freq,
             amortization_dates=am_dates, amortizations=am_amts,
@@ -2114,6 +2213,8 @@ def load_bcp_from_excel(df_all: pd.DataFrame, adj: float = 1.0, price_col_prefer
             step_up_dates=[], step_up=[],
             outstanding=outstanding, calificacion=calif
         )
+        if b is None:
+            continue
         b._price_adj = adj   # recargo aplicado al precio; el simulador lo saca y usa su propia comisión
         out.append(b)
     return out
@@ -2192,7 +2293,8 @@ def load_ons_from_excel(df_all: pd.DataFrame, fx_rate: float, adj: float = 1.005
         outstanding = parse_float_cell(row["outstanding"])
         calif = str(row["calificación"]).strip()
 
-        b = bond_calculator_pro(
+        b = build_on_from_row(
+            row,
             name=name, emisor=emisor, curr=curr, law=law,
             start_date=start, end_date=end, payment_frequency=pay_freq,
             amortization_dates=am_dates, amortizations=am_amts,
@@ -2200,6 +2302,8 @@ def load_ons_from_excel(df_all: pd.DataFrame, fx_rate: float, adj: float = 1.005
             step_up_dates=[], step_up=[],
             outstanding=outstanding, calificacion=calif
         )
+        if b is None:
+            continue
         out.append(b)
     return out
 
