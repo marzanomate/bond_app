@@ -3689,7 +3689,8 @@ EMP_LINE, EMP_TXT, EMP_GRAY = "E6ECF2", "1F2A37", "7B8794"
 
 def _precio_mercado(b, mode: str, inputs: dict) -> float:
     """
-    Precio limpio de MERCADO (por 100 VN), sin ningún costo adentro.
+    Precio SUCIO de mercado (por 100 VN): ya incluye el interés corrido, igual que
+    en la TIR individual. Sin comisión ni otros costos.
     - Modo Monto con precio manual: el manual.
     - Si no: b.price dividido el recargo que le haya puesto el loader
       (load_bcp_from_excel usa adj=1.005 y lo deja guardado en b._price_adj).
@@ -3704,9 +3705,9 @@ def _precio_mercado(b, mode: str, inputs: dict) -> float:
 
 def _costo_por_100(b, mode: str, inputs: dict, comision_pct: float = 0.0, settlement=None) -> dict:
     """Desglose del costo de compra por 100 VN: limpio, corrido, sucio, comisión y costo total."""
-    limpio = _precio_mercado(b, mode, inputs)
+    sucio = _precio_mercado(b, mode, inputs)
     corrido = float(b.accrued_interest(settlement))
-    sucio = limpio + corrido
+    limpio = sucio - corrido   # informativo: el corrido ya está dentro del precio de mercado
     comision = sucio * float(comision_pct or 0) / 100.0   # comisión sobre el monto efectivo (sucio)
     return {"limpio": limpio, "corrido": corrido, "sucio": sucio,
             "comision": comision, "costo": sucio + comision}
@@ -3774,7 +3775,7 @@ def portfolio_analytics(selected_bonds: list, mode: str, inputs: dict,
         if vn <= 0:
             continue
         k = _costo_por_100(b, mode, inputs, comision_pct, settlement)
-        if not (np.isfinite(k["costo"]) and k["limpio"] > 0):
+        if not (np.isfinite(k["costo"]) and k["sucio"] > 0):
             excluidos.append(b.name)
             continue
 
@@ -4420,7 +4421,8 @@ def main():
                             f"Monto (USD) para {n}", min_value=0.0, step=100.0, value=0.0, key=f"monto_{n}"
                         )
                         precio_manual = st.number_input(
-                            f"Precio manual (opcional) para {n}", min_value=0.0, step=0.1, value=0.0, key=f"precio_{n}"
+                            f"Precio manual (opcional) para {n}", min_value=0.0, step=0.1, value=0.0, key=f"precio_{n}",
+                            help="Precio sucio en USD por 100 VN, como cotiza en pantalla (con interés corrido).",
                         )
                         inputs[n] = {"monto": monto, "precio": precio_manual if precio_manual > 0 else None}
 
@@ -4475,8 +4477,8 @@ def main():
                                            "Peso": "{:.2%}"}, na_rep="—"),
                         use_container_width=True, hide_index=True,
                     )
-                    st.caption("Precios limpios de mercado (sin el recargo 1.005 del listado de ONs) "
-                               "+ interés corrido + comisión.")
+                    st.caption("Precios sucios de mercado (ya incluyen el interés corrido), sin el recargo "
+                               "1.005 del listado de ONs, más comisión.")
 
                 st.download_button(
                     "📥 Descargar Excel del portfolio (formato Empiria)",
